@@ -1,26 +1,261 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * reduced: — the OS "reduce motion" setting, or the dev-only .reduce-motion
+ * class (lib/device.ts, ?reduce-motion). Use it instead of motion-reduce:.
+ */
+@custom-variant reduced {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where(.reduce-motion, .reduce-motion *) {
+    @slot;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------
+   Brand tokens — sampled from the Vedatvaya logo.
+   Exposed as Tailwind utilities (bg-navy-900, text-gold-500, …) and as
+   plain CSS variables (var(--gold-500)) for shaders and inline styles.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-navy-950: #060c18;
+  --color-navy-900: #0b1426;
+  --color-navy-800: #132038;
+  --color-navy-700: #1b2c4a;
+  --color-gold-500: #d4b06a;
+  --color-gold-300: #e9cf8f;
+  --color-gold-700: #a8853f;
+  --color-ivory-100: #f3ebdd;
+  --color-slate-400: #8a93a6;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-label: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --font-deva: var(--font-tiro), "Tiro Devanagari Sanskrit", serif;
+
+  --tracking-label: 0.3em;
+  --ease-veda: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --navy-950: var(--color-navy-950);
+  --navy-900: var(--color-navy-900);
+  --navy-800: var(--color-navy-800);
+  --gold-500: var(--color-gold-500);
+  --gold-300: var(--color-gold-300);
+  --ivory-100: var(--color-ivory-100);
+  --slate-400: var(--color-slate-400);
+
+  --nav-h: 4.5rem;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background: var(--navy-950);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--navy-900);
+    color: var(--ivory-100);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--gold-500) 35%, transparent);
+    color: var(--ivory-100);
+  }
+
+  /* Visible, on-brand focus ring for keyboard users. */
+  :focus-visible {
+    outline: 2px solid var(--gold-500);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  [id] {
+    scroll-margin-top: calc(var(--nav-h) + 1rem);
+  }
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+@layer components {
+  /* Wide-tracked uppercase label, like "TECHNOLOGIES" in the logo. */
+  .label {
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .text-gold-gradient {
+    background: linear-gradient(100deg, var(--gold-300), var(--gold-500) 45%, #b8924c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glass {
+    background: color-mix(in oklab, var(--navy-900) 62%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid color-mix(in oklab, var(--gold-500) 28%, transparent);
+  }
+
+  .container-veda {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+}
+
+/* Film grain — fixed, very low opacity, never intercepts input. */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+}
+
+@keyframes grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-4%, 3%);
+  }
+  40% {
+    transform: translate(3%, -5%);
+  }
+  60% {
+    transform: translate(-6%, 2%);
+  }
+  80% {
+    transform: translate(5%, 4%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Preloader is skipped on repeat visits and for reduced motion (see Preloader.tsx). */
+.intro-seen [data-preloader] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-preloader] {
+    display: none;
+  }
+}
+.reduce-motion [data-preloader] {
+  display: none;
+}
+
+@keyframes scrollcue {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Same, for the dev-only forced mode. */
+.reduce-motion .grain {
+  animation: none;
+}
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Toolkit marquee: the track holds two copies, so -50% is one full loop. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Section hairline: drawn from the centre by <SectionDividers>. */
+.divider-draw::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 1;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--color-gold-500) 22%, transparent) 25%,
+    color-mix(in oklab, var(--color-gold-300) 70%, transparent) 50%,
+    color-mix(in oklab, var(--color-gold-500) 22%, transparent) 75%,
+    transparent
+  );
+  transform: scaleX(var(--draw, 1));
+}
+
+/* Custom cursor (components/ui/Cursor.tsx) replaces the system one,
+   except in text fields and while a modal dialog sits above it. */
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
+}
+.has-cursor :is(input, textarea, select, [contenteditable="true"]) {
+  cursor: auto !important;
+}
+.has-cursor:has(dialog[open]) * {
+  cursor: auto !important;
+}
+.has-cursor:has(dialog[open]) [data-cursor-root] {
+  display: none;
 }
