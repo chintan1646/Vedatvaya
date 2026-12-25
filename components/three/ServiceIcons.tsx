@@ -24,6 +24,13 @@ const faintMat = new THREE.LineBasicMaterial({ color: GOLD, transparent: true, o
 const glowMat = new THREE.MeshBasicMaterial({ color: GLOW });
 const nodeGeo = new THREE.SphereGeometry(1, 12, 12);
 
+/** Compiles the icons' shaders up front, so scrolling into Services doesn't stall. */
+export function warmIconShaders(gl: THREE.WebGLRenderer, camera: THREE.Camera) {
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(nodeGeo, glowMat), new THREE.LineSegments(nodeGeo, lineMat));
+  gl.compile(scene, camera);
+}
+
 const { damp } = THREE.MathUtils;
 
 /** Clock that runs faster while this card is hovered. */

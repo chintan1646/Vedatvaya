@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { MorphData } from "./geometry";
@@ -35,11 +35,15 @@ export function NeuralLines({ lines, live }: { lines: MorphData["lines"]; live: 
     [],
   );
 
+  const mesh = useRef<THREE.LineSegments>(null);
+
   useFrame((state) => {
     material.uniforms.uTime.value = state.clock.elapsedTime;
     material.uniforms.uReveal.value =
       THREE.MathUtils.smoothstep(live.morph, 0.62, 1) * Math.min(1, live.intro * 1.5);
+    // Fully faded out: skip the draw instead of blending invisible lines.
+    if (mesh.current) mesh.current.visible = material.uniforms.uReveal.value > 0.001;
   });
 
-  return <lineSegments geometry={geometry} material={material} frustumCulled={false} />;
+  return <lineSegments ref={mesh} geometry={geometry} material={material} frustumCulled={false} />;
 }

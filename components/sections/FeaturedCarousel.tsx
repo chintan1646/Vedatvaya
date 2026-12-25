@@ -47,29 +47,41 @@ function RingCard({ project, copy, index }: { project: Project; copy: boolean; i
           draggable={false}
           className="object-cover transition-transform duration-700 ease-veda group-hover/card:scale-105"
         />
+        {/* Tiny copy of the image, stretched: fades in as the card turns away, for
+            a depth-of-field look without a live blur filter. */}
+        <Image
+          src={project.portrait ?? project.thumbnail}
+          alt=""
+          aria-hidden
+          fill
+          sizes="40px"
+          draggable={false}
+          data-ring-soft=""
+          className="object-cover opacity-0 group-data-[ring=on]/ring:will-change-[opacity]"
+        />
         <span
           aria-hidden
           className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/30 to-transparent"
         />
         <span
           aria-hidden
-          className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full border border-gold-500/40 bg-navy-950/40 text-gold-300 backdrop-blur-sm transition-transform duration-500 ease-veda group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5"
+          className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full border border-gold-500/40 bg-navy-950/60 text-gold-300 transition-transform duration-500 ease-veda group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5"
         >
           ↗
         </span>
         <span className="absolute inset-x-0 bottom-0 block p-5">
-          <span className="label inline-block rounded-full border border-gold-500/40 bg-navy-950/50 px-3 py-1.5 text-[0.56rem] text-gold-300 backdrop-blur-sm">
+          <span className="label inline-block rounded-full border border-gold-500/40 bg-navy-950/70 px-3 py-1.5 text-[0.56rem] text-gold-300">
             {categoryLabels[project.category]}
           </span>
           <span className="mt-3 block font-display text-[1.65rem] leading-[1.02] text-ivory-100">
             {project.title}
           </span>
         </span>
-        {/* Dims and blurs cards away from the front (driven by the ring). */}
+        {/* Dims cards away from the front (driven by the ring). */}
         <span
           data-ring-dim=""
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-navy-950 opacity-0"
+          className="pointer-events-none absolute inset-0 bg-navy-950 opacity-0 group-data-[ring=on]/ring:will-change-[opacity]"
         />
       </AnchorLink>
     </li>
@@ -104,6 +116,7 @@ export function FeaturedCarousel() {
         const cards = gsap.utils.toArray<HTMLElement>("[data-ring-card]", section);
         const links = cards.map((c) => c.querySelector<HTMLElement>("[data-ring-link]")!);
         const dims = cards.map((c) => c.querySelector<HTMLElement>("[data-ring-dim]")!);
+        const softs = cards.map((c) => c.querySelector<HTMLElement>("[data-ring-soft]")!);
 
         section.dataset.ring = "on";
         const step = 360 / n;
@@ -146,9 +159,8 @@ export function FeaturedCarousel() {
             card.style.visibility = "visible";
             const lift = Math.max(0, 1 - d);
             card.style.transform = `rotateY(${own}deg) translateZ(${-geo.r}px) scale(${1 + lift * 0.1})`;
-            dims[i].style.opacity = String(Math.min(0.62, d * 0.42));
-            const blur = Math.round(Math.min(d, 1.5) * 4) / 2;
-            links[i].style.filter = blur ? `blur(${blur}px)` : "";
+            dims[i].style.opacity = String(Math.min(0.72, d * 0.5));
+            softs[i].style.opacity = String(Math.min(1, d * 1.2));
           });
           const f = Math.round(a / step);
           if (f !== front) {
@@ -169,7 +181,7 @@ export function FeaturedCarousel() {
             start: "top top",
             end: () => `+=${Math.max(1, realCount - 1) * window.innerHeight * 0.55}`,
             pin: true,
-            scrub: 0.8,
+            scrub: true,
             invalidateOnRefresh: true,
           },
         });
@@ -285,7 +297,7 @@ export function FeaturedCarousel() {
           cards.forEach((c, i) => {
             c.removeAttribute("style");
             c.removeAttribute("data-front");
-            links[i].style.filter = "";
+            softs[i].style.opacity = "";
             dims[i].style.opacity = "";
           });
           ScrollTrigger.refresh();
@@ -309,7 +321,7 @@ export function FeaturedCarousel() {
           aria-hidden
           className="pointer-events-none absolute top-1/2 left-1/2 hidden h-[min(120vh,1100px)] w-[min(120vh,1100px)] -translate-x-1/2 -translate-y-1/2 group-data-[ring=on]/ring:block"
         >
-          <div data-ring-mandala="" className="h-full w-full">
+          <div data-ring-mandala="" className="h-full w-full will-change-transform">
             <MandalaSVG className="h-full w-full" opacity={0.09} strokeWidth={0.003} />
           </div>
         </div>

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { View } from "@react-three/drei";
 import { ScrollTrigger } from "@/lib/gsap";
-import { DPR_RANGE } from "@/lib/device";
+import { budgetDpr, getDeviceTier } from "@/lib/device";
+import { warmIconShaders } from "./ServiceIcons";
 
 /** Wipes the whole (transparent) canvas once per frame, before the Views draw. */
 function ClearPass() {
@@ -24,6 +25,7 @@ function ClearPass() {
 export function IconCanvas() {
   const wrap = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
+  const [dpr] = useState(() => budgetDpr(getDeviceTier()));
 
   useEffect(() => {
     const st = ScrollTrigger.create({
@@ -44,12 +46,16 @@ export function IconCanvas() {
       style={{ visibility: active ? "visible" : "hidden" }}
     >
       <Canvas
-        dpr={[DPR_RANGE[0], DPR_RANGE[1]]}
+        dpr={dpr}
         frameloop={active ? "always" : "never"}
         gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 4.4], fov: 35 }}
         style={{ pointerEvents: "none" }}
-        onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
+        onCreated={({ gl, camera }) => {
+          gl.setClearColor(0x000000, 0);
+          gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
+          warmIconShaders(gl, camera);
+        }}
       >
         <ClearPass />
         <View.Port />

@@ -39,7 +39,7 @@ export function Manifesto() {
               trigger: "[data-manifesto-text]",
               start: "top 78%",
               end: "bottom 42%",
-              scrub: 0.5,
+              scrub: true,
             },
           },
         );

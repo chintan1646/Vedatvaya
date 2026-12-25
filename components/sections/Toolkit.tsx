@@ -23,7 +23,7 @@ function ToolCard({ name }: { name: string }) {
  */
 function Marquee({ items, reverse, label }: { items: string[]; reverse?: boolean; label: string }) {
   return (
-    <div className="group/marquee relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)] reduced:overflow-x-auto reduced:[mask-image:none]">
+    <div className="group/marquee relative overflow-hidden before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-[8%] before:bg-gradient-to-r before:from-navy-950 before:to-transparent after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-10 after:w-[8%] after:bg-gradient-to-l after:from-navy-950 after:to-transparent reduced:overflow-x-auto reduced:before:hidden reduced:after:hidden">
       <div
         className={`flex w-max gap-4 py-2 pr-4 group-hover/marquee:[animation-play-state:paused] reduced:animate-none ${
           reverse

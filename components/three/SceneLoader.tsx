@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
-import { usePrefersReducedMotion } from "@/lib/device";
+import { probeWebGL, usePrefersReducedMotion } from "@/lib/device";
 import { setFlag, useSceneFlags } from "@/lib/sceneState";
 
 /** three.js + R3F live in this lazily loaded chunk; nothing 3D is rendered on the server. */
@@ -15,15 +15,6 @@ const Scene = dynamic(
   { ssr: false },
 );
 
-function hasWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Decides between the WebGL scene and the static fallback (reduced motion or
  * no WebGL). The decision is published as flags.mode for the hero to read.
@@ -33,7 +24,7 @@ export function SceneLoader() {
   const { mode } = useSceneFlags();
 
   useEffect(() => {
-    if (reduced || !hasWebGL()) {
+    if (reduced || !probeWebGL().ok) {
       setFlag("mode", "fallback");
       setFlag("sceneLoaded", true);
       setFlag("sceneReady", true);
