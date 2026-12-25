@@ -16,9 +16,8 @@ export function startLenis(): () => void {
   if (lenis || prefersReducedMotion()) return () => {};
 
   const instance = new Lenis({
-    // The only scroll smoothing on the site: ScrollTriggers use scrub: true, so
-    // animations stay locked to the page instead of trailing behind it.
-    lerp: 0.11,
+    duration: 1.15,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     smoothWheel: true,
     autoRaf: false,
   });

@@ -17,8 +17,6 @@ const LOGO_SIZE = 1.75;
 /** Diameter the mandala needs, gates included, plus breathing room. */
 const SCENE_EXTENT = 5.8;
 const LOGO_Z = 0.6;
-/** How tightly the scene follows the scroll. Lenis already smooths the scroll itself. */
-const FOLLOW = 9;
 
 /**
  * Hero composition: backdrop, mandala/neural particles and the 3D logo.
@@ -61,11 +59,11 @@ export function HeroWorld({ count }: { count: number }) {
     // --- Scroll → morph, smoothed ------------------------------------------
     const p = sceneState.heroProgress;
     const k = Math.min(dt, 0.1);
-    live.contact = damp(live.contact, sceneState.contactProgress, FOLLOW, k);
+    live.contact = damp(live.contact, sceneState.contactProgress, 3.2, k);
     // Contact: the network comes back together as the section arrives.
     const back = smoothstep(live.contact, 0.3, 0.95);
-    live.morph = damp(live.morph, clamp((p - 0.22) / 0.6, 0, 1) * (1 - back), FOLLOW, k);
-    live.aside = damp(live.aside, smoothstep(p, 0.1, 0.6), FOLLOW, k);
+    live.morph = damp(live.morph, clamp((p - 0.22) / 0.6, 0, 1) * (1 - back), 3.2, k);
+    live.aside = damp(live.aside, smoothstep(p, 0.1, 0.6), 3.2, k);
     live.intro = sceneState.intro;
     live.logoReveal = sceneState.logoReveal;
 

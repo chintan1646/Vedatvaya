@@ -35,7 +35,7 @@ export function Process() {
             start: "top top",
             end: () => `+=${distance() + window.innerHeight * 0.4}`,
             pin: true,
-            scrub: true,
+            scrub: 0.7,
             invalidateOnRefresh: true,
           },
         });

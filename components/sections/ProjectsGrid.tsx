@@ -48,7 +48,7 @@ function ProjectCard({ project, priority }: { project: Project; priority?: boole
           </span>
           {meta && <span className="mt-2 block text-[0.82rem] text-slate-400">{meta}</span>}
         </span>
-        <span className="label hidden shrink-0 translate-y-3 items-center gap-2 rounded-full border border-gold-500/50 bg-navy-950/75 px-4 py-2.5 text-[0.58rem] text-gold-300 opacity-0 transition-[opacity,transform] duration-500 ease-veda group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:inline-flex">
+        <span className="label hidden shrink-0 translate-y-3 items-center gap-2 rounded-full border border-gold-500/50 bg-navy-950/60 px-4 py-2.5 text-[0.58rem] text-gold-300 opacity-0 backdrop-blur-sm transition-[opacity,transform] duration-500 ease-veda group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:inline-flex">
           {sections.projects.viewCase}
           <span aria-hidden>↗</span>
         </span>

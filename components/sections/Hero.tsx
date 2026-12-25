@@ -62,7 +62,7 @@ export function Hero() {
             start: "top top",
             end: "+=200%",
             pin: true,
-            scrub: true,
+            scrub: 0.6,
             onUpdate: (self) => {
               sceneState.heroProgress = self.progress;
             },
@@ -116,11 +116,10 @@ export function Hero() {
       >
         <p className="sr-only">{hero.sceneDescription}</p>
 
-        {/* Soft shade behind the headline so it stays legible over bright particles.
-            Sized to the gradient, not the screen: less to blend over the canvas. */}
+        {/* Soft shade behind the headline so it stays legible over bright particles. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 h-[68%] w-[78%] bg-[radial-gradient(ellipse_83.3%_80.9%_at_15.4%_82.4%,rgba(6,12,24,0.78),transparent)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_12%_88%,rgba(6,12,24,0.78),transparent)]"
         />
 
         <div

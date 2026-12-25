@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { BlendFunction, ToneMappingMode, type BloomEffect } from "postprocessing";
+import { BlendFunction, ToneMappingMode } from "postprocessing";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { budgetDpr, getDeviceTier, PARTICLE_BUDGET } from "@/lib/device";
+import { DPR_RANGE, getDeviceTier, PARTICLE_BUDGET } from "@/lib/device";
 import { sceneState, setFlag, whenFlags } from "@/lib/sceneState";
 import { HeroWorld } from "./HeroWorld";
 
@@ -20,11 +20,6 @@ function ReadySignal() {
   return null;
 }
 
-/** Bloom is a soft glow: finding the bright areas at half size looks the same. */
-function halfResBloom(bloom: BloomEffect | null) {
-  if (bloom) bloom.luminancePass.resolution.scale = 0.5;
-}
-
 /**
  * The site's one WebGL canvas: fixed behind the page, pointer-transparent.
  * Sections sit above it (relative z-10); the hero and contact sections are
@@ -32,10 +27,7 @@ function halfResBloom(bloom: BloomEffect | null) {
  */
 export function Scene() {
   const tier = useMemo(getDeviceTier, []);
-  // Resolution only ever steps down: each change reallocates every render
-  // target, so going back and forth would itself drop frames.
-  const [dpr, setDpr] = useState(() => budgetDpr(tier));
-  const [monitoring, setMonitoring] = useState(false);
+  const [maxDpr, setMaxDpr] = useState(tier === "low" ? 1.25 : DPR_RANGE[1]);
   const [active, setActive] = useState(true);
 
   // Render only while a see-through 3D region (hero, contact) is on screen.
@@ -55,29 +47,6 @@ export function Scene() {
       }),
     );
     return () => triggers.forEach((st) => st.kill());
-  }, []);
-
-  // The scene has its own grain. Drop the page-wide overlay while it is on
-  // screen: every full-screen layer over a moving canvas is blended each frame.
-  useEffect(() => {
-    if (!active || tier === "low") return;
-    document.documentElement.classList.add("scene-live");
-    return () => document.documentElement.classList.remove("scene-live");
-  }, [active, tier]);
-
-  // Judge the frame rate only after start-up (shader compiles, preloader) is over.
-  useEffect(() => {
-    let timer = 0;
-    const cancel = whenFlags(
-      (f) => f.preloaderExit && f.sceneReady,
-      () => {
-        timer = window.setTimeout(() => setMonitoring(true), 3500);
-      },
-    );
-    return () => {
-      cancel();
-      window.clearTimeout(timer);
-    };
   }, []);
 
   // Pointer from the window: the canvas never receives events itself.
@@ -107,26 +76,22 @@ export function Scene() {
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
       <Canvas
-        dpr={dpr}
+        dpr={[DPR_RANGE[0], maxDpr]}
         frameloop={active ? "always" : "never"}
         camera={{ position: [0, 0, 10], fov: 35, near: 0.1, far: 60 }}
         gl={{ antialias: false, alpha: false, stencil: false, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => {
-          gl.setClearColor("#060C18");
-          // Reading shader logs blocks until the GPU driver has finished compiling.
-          gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
-        }}
+        onCreated={({ gl }) => gl.setClearColor("#060C18")}
       >
-        {monitoring && (
-          <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(0.75, d - 0.2))} />
-        )}
+        <PerformanceMonitor
+          onDecline={() => setMaxDpr(1)}
+          onIncline={() => setMaxDpr((d) => Math.min(DPR_RANGE[1], d + 0.25))}
+        />
         <HeroWorld count={PARTICLE_BUDGET[tier]} />
         {/* Post-processing (bloom, grain, vignette) is skipped on low-tier devices,
             phones included: each pass is another shader to compile and run. */}
         {tier !== "low" && (
           <EffectComposer multisampling={0}>
             <Bloom
-              ref={halfResBloom}
               mipmapBlur
               intensity={0.95}
               luminanceThreshold={0.16}

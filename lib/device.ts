@@ -79,37 +79,3 @@ export const PARTICLE_BUDGET: Record<DeviceTier, number> = {
 };
 
 export const DPR_RANGE: [number, number] = [1, 1.75];
-
-let gl: { ok: boolean; integrated: boolean } | null = null;
-
-/** Checks WebGL once: is it there, and is the GPU an integrated / mobile one? */
-export function probeWebGL() {
-  if (gl) return gl;
-  gl = { ok: false, integrated: true };
-  try {
-    const c = document.createElement("canvas");
-    const ctx = c.getContext("webgl2");
-    if (ctx) {
-      const info = ctx.getExtension("WEBGL_debug_renderer_info");
-      const name = String(ctx.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : ctx.RENDERER));
-      const discrete = /nvidia|geforce|quadro|rtx|radeon (rx|pro)|\barc\b|apple m\d/i.test(name);
-      gl = { ok: true, integrated: !discrete };
-      // Browsers cap live contexts: give this one back.
-      ctx.getExtension("WEBGL_lose_context")?.loseContext();
-    }
-  } catch {
-    // No WebGL: keep the defaults.
-  }
-  return gl;
-}
-
-/**
- * Canvas pixel ratio that keeps the pixel count within what the GPU can redraw
- * every frame. Never below 1 here; the scene may step lower if it still struggles.
- */
-export function budgetDpr(tier: DeviceTier): number {
-  const cap = Math.min(window.devicePixelRatio || 1, tier === "low" ? 1.25 : DPR_RANGE[1]);
-  const megapixels = probeWebGL().integrated ? 1.7 : 5;
-  const fit = Math.sqrt((megapixels * 1e6) / (window.innerWidth * window.innerHeight));
-  return Math.max(Math.min(1, cap), Math.min(cap, fit));
-}

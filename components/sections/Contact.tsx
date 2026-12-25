@@ -148,7 +148,7 @@ export function Contact() {
                     target={c.key === "email" ? undefined : "_blank"}
                     rel={c.key === "email" ? undefined : "noopener noreferrer"}
                     data-cursor="link"
-                    className="group flex items-center gap-4 rounded-2xl border border-ivory-100/10 bg-navy-950/70 p-4 transition-[border-color,background-color] duration-500 ease-veda hover:border-gold-500/50 hover:bg-navy-900/70"
+                    className="group flex items-center gap-4 rounded-2xl border border-ivory-100/10 bg-navy-950/40 p-4 backdrop-blur-sm transition-[border-color,background-color] duration-500 ease-veda hover:border-gold-500/50 hover:bg-navy-900/70"
                   >
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold-500/30 text-gold-500 transition-colors duration-500 group-hover:border-gold-500">
                       <svg viewBox={c.box} className="h-5 w-5" aria-hidden>
@@ -174,7 +174,7 @@ export function Contact() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-gold-500/25 bg-navy-900/85 p-6 sm:p-9 md:p-11">
+        <div className="glass rounded-3xl border border-gold-500/15 p-6 sm:p-9 md:p-11">
           <ContactForm />
         </div>
       </div>
